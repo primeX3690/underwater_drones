@@ -1,0 +1,5 @@
+# Core reference model + simulations (Python 3.10+). `asyncio` is in the stdlib - the old PyPI line broke pip.
+numpy>=1.22.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+cryptography>=41.0.0

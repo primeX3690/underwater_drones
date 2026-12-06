@@ -1,0 +1,17 @@
+[package]
+name = "underwater_mesh_firmware"
+version = "0.2.0"
+edition = "2021"
+authors = ["Raghavendra Pratap Singh <Autonomous Defense Systems>"]
+
+[dependencies]
+heapless = "0.7.16"        # fixed-capacity collections: no heap growth on the node
+aes-gcm = "0.10"           # AES-256-GCM (real AEAD; replaces the old 1-byte XOR "encryption")
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"

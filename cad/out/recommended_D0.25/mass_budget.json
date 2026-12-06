@@ -1,0 +1,357 @@
+{
+ "variant": "recommended_D0.25",
+ "hull_diameter_m": 0.25,
+ "bounding_box_m": {
+  "length": 2.0,
+  "width": 1.2,
+  "height": 0.57
+ },
+ "parts": [
+  {
+   "name": "hull",
+   "volume_m3": 0.07931,
+   "triangles": 3584
+  },
+  {
+   "name": "wing_port",
+   "volume_m3": 0.001639,
+   "triangles": 144
+  },
+  {
+   "name": "wing_stbd",
+   "volume_m3": 0.001639,
+   "triangles": 144
+  },
+  {
+   "name": "rim_thruster_duct",
+   "volume_m3": 0.000601,
+   "triangles": 384
+  },
+  {
+   "name": "blade0",
+   "volume_m3": 1.2e-05,
+   "triangles": 12
+  },
+  {
+   "name": "blade1",
+   "volume_m3": 1.2e-05,
+   "triangles": 12
+  },
+  {
+   "name": "blade2",
+   "volume_m3": 1.2e-05,
+   "triangles": 12
+  },
+  {
+   "name": "blade3",
+   "volume_m3": 1.2e-05,
+   "triangles": 12
+  },
+  {
+   "name": "blade4",
+   "volume_m3": 1.2e-05,
+   "triangles": 12
+  },
+  {
+   "name": "strut0",
+   "volume_m3": 5e-06,
+   "triangles": 12
+  },
+  {
+   "name": "strut1",
+   "volume_m3": 5e-06,
+   "triangles": 12
+  },
+  {
+   "name": "strut2",
+   "volume_m3": 5e-06,
+   "triangles": 12
+  },
+  {
+   "name": "vertical_fin",
+   "volume_m3": 0.000576,
+   "triangles": 12
+  },
+  {
+   "name": "antenna_mast",
+   "volume_m3": 3.1e-05,
+   "triangles": 48
+  },
+  {
+   "name": "magnetometer_boom",
+   "volume_m3": 0.00014,
+   "triangles": 128
+  },
+  {
+   "name": "side_scan_bar",
+   "volume_m3": 0.00036,
+   "triangles": 12
+  },
+  {
+   "name": "side_scan_bar",
+   "volume_m3": 0.00036,
+   "triangles": 12
+  },
+  {
+   "name": "laser_line_scanner",
+   "volume_m3": 0.000212,
+   "triangles": 128
+  }
+ ],
+ "budgets": {
+  "500": {
+   "D_m": 0.25,
+   "rating_m": 500.0,
+   "shell_t_mm": 9.98,
+   "t_buckle_mm": 9.98,
+   "t_stress_mm": 3.21,
+   "shell_kg": 18.91,
+   "components": [
+    {
+     "name": "pressure hull shell (CFRP)",
+     "kg": 18.91,
+     "x_m": 1.035,
+     "z_m": 0.0,
+     "note": "t=10.0 mm for 500 m, SF 1.5"
+    },
+    {
+     "name": "end bulkheads + penetrators",
+     "kg": 3.0,
+     "x_m": 1.035,
+     "z_m": 0.0,
+     "note": "two titanium end caps, wet-mate connectors"
+    },
+    {
+     "name": "wings (CFRP + foam core)",
+     "kg": 4.0,
+     "x_m": 1.014,
+     "z_m": 0.0,
+     "note": "pair"
+    },
+    {
+     "name": "nose + tail fairings (free-flood)",
+     "kg": 3.0,
+     "x_m": 0.9,
+     "z_m": 0.0,
+     "note": "split nose/tail"
+    },
+    {
+     "name": "nose sensors: hydrophones, altimeter, laser",
+     "kg": 3.0,
+     "x_m": 0.15,
+     "z_m": -0.03,
+     "note": "free-flood nose"
+    },
+    {
+     "name": "payload (side-scan, magnetometer, laser electronics)",
+     "kg": 10.0,
+     "x_m": 0.4,
+     "z_m": 0.0,
+     "note": "modular bay, 0.30 m long, 10 kg (~1100 kg/m3 electronics + sensors)"
+    },
+    {
+     "name": "computer, IMU/DVL, modem, power electronics",
+     "kg": 3.0,
+     "x_m": 0.8,
+     "z_m": 0.04,
+     "note": "stacked above the battery packs"
+    },
+    {
+     "name": "buoyancy engine (pump, oil, valves)",
+     "kg": 4.0,
+     "x_m": 1.74,
+     "z_m": -0.02,
+     "note": "aft"
+    },
+    {
+     "name": "pitch/roll shifter mechanism",
+     "kg": 1.5,
+     "x_m": 0.95,
+     "z_m": -0.05,
+     "note": ""
+    },
+    {
+     "name": "rim-driven thruster",
+     "kg": 2.5,
+     "x_m": 1.94,
+     "z_m": 0.0,
+     "note": "duct, motor, blades"
+    },
+    {
+     "name": "external sensors, fin, antenna, boom",
+     "kg": 3.0,
+     "x_m": 1.55,
+     "z_m": 0.09,
+     "note": ""
+    },
+    {
+     "name": "wiring, brackets, misc",
+     "kg": 2.0,
+     "x_m": 1.0,
+     "z_m": 0.0,
+     "note": ""
+    },
+    {
+     "name": "battery movable / pitch trim (10 kg)",
+     "kg": 10.0,
+     "x_m": 0.777,
+     "z_m": -0.07,
+     "note": "mid-travel position, solved; +/-50 mm travel trims pitch"
+    },
+    {
+     "name": "battery fixed (10 kg)",
+     "kg": 10.0,
+     "x_m": 1.197,
+     "z_m": -0.07,
+     "note": "0.42 m behind the movable pack, position solved so CG = CB"
+    }
+   ],
+   "foam_kg": 1.52,
+   "foam_litres": 3.4,
+   "ballast_kg": 0.0,
+   "total_mass_kg": 79.43,
+   "displaced_mass_kg": 79.43,
+   "net_buoyancy_kg": 0.0,
+   "mass_without_trim_kg": 77.91,
+   "displaced_without_trim_kg": 76.0,
+   "x_cb_m": 0.974,
+   "x_cg_m": 0.974,
+   "movable_battery_x_m": 0.777,
+   "z_cg_m": -0.0148,
+   "BG_mm": 14.8,
+   "fixed_battery_x_m": 1.197,
+   "fixed_battery_in_hull": true,
+   "wing_area_ref_m2": 0.26,
+   "dry_hull_volume_m3": 0.0708,
+   "dry0": 0.25,
+   "dry1": 1.82
+  },
+  "300": {
+   "D_m": 0.25,
+   "rating_m": 300.0,
+   "shell_t_mm": 8.46,
+   "t_buckle_mm": 8.46,
+   "t_stress_mm": 1.95,
+   "shell_kg": 16.12,
+   "components": [
+    {
+     "name": "pressure hull shell (CFRP)",
+     "kg": 16.12,
+     "x_m": 1.035,
+     "z_m": 0.0,
+     "note": "t=8.5 mm for 300 m, SF 1.5"
+    },
+    {
+     "name": "end bulkheads + penetrators",
+     "kg": 3.0,
+     "x_m": 1.035,
+     "z_m": 0.0,
+     "note": "two titanium end caps, wet-mate connectors"
+    },
+    {
+     "name": "wings (CFRP + foam core)",
+     "kg": 4.0,
+     "x_m": 1.014,
+     "z_m": 0.0,
+     "note": "pair"
+    },
+    {
+     "name": "nose + tail fairings (free-flood)",
+     "kg": 3.0,
+     "x_m": 0.9,
+     "z_m": 0.0,
+     "note": "split nose/tail"
+    },
+    {
+     "name": "nose sensors: hydrophones, altimeter, laser",
+     "kg": 3.0,
+     "x_m": 0.15,
+     "z_m": -0.03,
+     "note": "free-flood nose"
+    },
+    {
+     "name": "payload (side-scan, magnetometer, laser electronics)",
+     "kg": 10.0,
+     "x_m": 0.4,
+     "z_m": 0.0,
+     "note": "modular bay, 0.30 m long, 10 kg (~1100 kg/m3 electronics + sensors)"
+    },
+    {
+     "name": "computer, IMU/DVL, modem, power electronics",
+     "kg": 3.0,
+     "x_m": 0.8,
+     "z_m": 0.04,
+     "note": "stacked above the battery packs"
+    },
+    {
+     "name": "buoyancy engine (pump, oil, valves)",
+     "kg": 4.0,
+     "x_m": 1.74,
+     "z_m": -0.02,
+     "note": "aft"
+    },
+    {
+     "name": "pitch/roll shifter mechanism",
+     "kg": 1.5,
+     "x_m": 0.95,
+     "z_m": -0.05,
+     "note": ""
+    },
+    {
+     "name": "rim-driven thruster",
+     "kg": 2.5,
+     "x_m": 1.94,
+     "z_m": 0.0,
+     "note": "duct, motor, blades"
+    },
+    {
+     "name": "external sensors, fin, antenna, boom",
+     "kg": 3.0,
+     "x_m": 1.55,
+     "z_m": 0.09,
+     "note": ""
+    },
+    {
+     "name": "wiring, brackets, misc",
+     "kg": 2.0,
+     "x_m": 1.0,
+     "z_m": 0.0,
+     "note": ""
+    },
+    {
+     "name": "battery movable / pitch trim (10 kg)",
+     "kg": 10.0,
+     "x_m": 0.786,
+     "z_m": -0.07,
+     "note": "mid-travel position, solved; +/-50 mm travel trims pitch"
+    },
+    {
+     "name": "battery fixed (10 kg)",
+     "kg": 10.0,
+     "x_m": 1.206,
+     "z_m": -0.07,
+     "note": "0.42 m behind the movable pack, position solved so CG = CB"
+    }
+   ],
+   "foam_kg": 0.0,
+   "foam_litres": 0.0,
+   "ballast_kg": 0.84,
+   "total_mass_kg": 75.96,
+   "displaced_mass_kg": 75.96,
+   "net_buoyancy_kg": 0.0,
+   "mass_without_trim_kg": 75.12,
+   "displaced_without_trim_kg": 76.0,
+   "x_cb_m": 0.974,
+   "x_cg_m": 0.974,
+   "movable_battery_x_m": 0.786,
+   "z_cg_m": -0.0171,
+   "BG_mm": 17.1,
+   "fixed_battery_x_m": 1.206,
+   "fixed_battery_in_hull": true,
+   "wing_area_ref_m2": 0.26,
+   "dry_hull_volume_m3": 0.0708,
+   "dry0": 0.25,
+   "dry1": 1.82
+  }
+ }
+}
