@@ -1,0 +1,6 @@
+/.deps/
+/build*/
+/_native*.pyd
+/_native*.so
+/_native*.dll
+__pycache__/

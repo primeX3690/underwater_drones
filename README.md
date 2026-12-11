@@ -6,7 +6,7 @@ Architecture: `docs/system_architecture.md`. Run steps: `docs/deployment_guide.m
 
 ## Run the integrated inspection SITL
 
-From the repository root, install the Python and dashboard dependencies once, then start the project.
+From the repository root, use Python 3.10+ and Node.js with npm. Install the dependencies once, then start the dashboard and Python simulator together.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -14,7 +14,26 @@ npm.cmd ci --prefix sim
 npm.cmd start
 ```
 
-One command starts the software simulator and serves the existing Command Center UI at `http://localhost:5000/`. Open `http://localhost:5000/sitl/` for the 3D tracks, inspection alerts, and docking details. The runner reads the CAD mass budget and reuses Python models from this repository. See [SITL setup and validation](sim/README.md) for run options.
+Open the [Command Center](http://localhost:5000/) for live vehicle positions and the [SITL view](http://localhost:5000/sitl/) for 3D tracks, inspection alerts, charging, and vehicle diagnostics. The dashboard receives snapshots via Socket.IO and exposes the latest state at `/api/state`.
+
+The runner reads the recommended CAD mass budget and reuses the repository's Python models. It simulates up to eight vehicles with 6-DoF hydrodynamics, variable buoyancy, rim-thruster propulsion, GPS-denied navigation, and acoustic messaging. The default scene shows a cable and pipeline survey, dock capture and charging, data offload, and a synthetic mechanical-loss incident. The marine-contact and inconclusive fixtures exercise additional diagnostic outcomes. See the [Python SITL guide](sim/README.md) for scenario options, telemetry, and optional loopback MAVLink.
+
+### Choose a headless runner
+
+| Run | Command from the repository root |
+| --- | --- |
+| Python reference SITL | `python -B -m sim.sitl_runner --duration 45 --speed 0` |
+| SITL with automatic C++17 selection | `python -B -m subsea_core_cpp.sitl --duration 32 --speed 0` |
+
+The optional C++17 kernels handle the 20 Hz navigation update, FFT-based incident diagnostics, and simulated safety and docking decisions. The native entry point uses pybind11 when built for the active Python interpreter and falls back to Python when the extension is absent. Snapshots expose the selected `kernel_backend`. The `npm.cmd start` dashboard uses the Python reference runner. See the [C++ build and run guide](subsea_core_cpp/README.md).
+
+### Verification
+
+```powershell
+python -B -m sim.verify_subsea_sitl
+```
+
+Add `--integration` to exercise REST, WebSocket, and optional MAVLink loopback. The seeded 32-second native comparison reported a maximum telemetry difference of **3.24e-10** from Python, **0.028 ms** host p99 for FFT plus navigation and delayed USBL update, and **zero C++ allocation calls** in the native allocation check. These results describe the tested Windows build. See the [native validation report](docs/SUBSEA_CPP_REPORT.md) for the full results and the [C++ guide](subsea_core_cpp/README.md#verification) to reproduce them.
 
 ## What the simulations say (assumed source levels - replace with measured data)
 * Sound speed at 1500 m: ~1492 m/s. Modem (170 dB, 10 kHz) reaches ~13 km -> ~7 s per 7 km hop, so an alert crosses a
@@ -49,8 +68,9 @@ One command starts the software simulator and serves the existing Command Center
 ## Known gaps (honest list)
 0. Mode B is simulation + firmware actuator logic + concept CAD; there is no pressure-rated oil-bladder/piston hardware, calibrated rim-thruster, dock hardware, CFD or FEA yet (shell uses a closed-form buckling formula). The control and acoustic coefficients require hardware calibration before deployment.
 1. Rust/Go were written carefully and cross-checked with known-answer vectors; toolchain availability varies - run `cargo test` and `go test`.
-2. Hydrophone DSP (Welch/harmonicity/DEMON features) exists only in Python; port to Rust with a parity test.
-3. Real acoustic modem driver, SATCOM driver, and GPS serial reader are interfaces/stubs.
-4. Bellhop/ray-tracing and EKF for localisation are not implemented (propagation is a spreading+Thorp model).
-5. AI trained on synthetic data only. 6. Master-key provisioning / rotation process is out of scope here.
-7. Gateway buoy radar/visual signature, thruster acoustic measurements, and pressure-rated buoyancy-engine hardware are not solved by software.
+2. Real acoustic modem, SATCOM, and GPS serial integration remain at the interface or stub stage.
+3. Inspection SITL uses a direct-path acoustic link model with spreading and absorption. Full acoustic ray tracing and site calibration remain open.
+4. Inspection SITL estimates inertia from the CAD component data. A CAD or measured inertia tensor and calibrated hydrodynamic coefficients remain open.
+5. Incident diagnostics and edge AI have synthetic validation. Real recordings and sea trials remain open.
+6. The optional MAVLink bridge provides outbound loopback telemetry. ArduSub firmware-in-the-loop remains unverified.
+7. Master-key provisioning and rotation, gateway signature measurements, and pressure-rated hardware validation remain open.

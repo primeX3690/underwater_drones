@@ -1,0 +1,38 @@
+cmake_minimum_required(VERSION 3.18)
+project(subsea_core_cpp LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(SUBSEA_BUILD_BINDINGS "Build the optional Python extension" ON)
+include(CTest)
+
+add_library(subsea_kernels STATIC subsea_nav_ekf.cpp acoustic_forensics.cpp subsea_safety.cpp)
+target_include_directories(subsea_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(subsea_kernels PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(MSVC)
+  target_compile_options(subsea_kernels PRIVATE /W4 /fp:precise)
+else()
+  target_compile_options(subsea_kernels PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
+endif()
+
+if(SUBSEA_BUILD_BINDINGS)
+  find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
+  set(PYBIND11_FINDPYTHON ON)
+  execute_process(COMMAND "${Python_EXECUTABLE}" -m pybind11 --cmakedir
+                  OUTPUT_VARIABLE PYBIND11_HINT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  find_package(pybind11 CONFIG REQUIRED HINTS ${PYBIND11_HINT})
+  pybind11_add_module(_native NO_EXTRAS bindings.cpp)
+  target_link_libraries(_native PRIVATE subsea_kernels)
+  if(MINGW)
+    target_link_options(_native PRIVATE -static -static-libgcc -static-libstdc++)
+  endif()
+  install(TARGETS _native LIBRARY DESTINATION subsea_core_cpp RUNTIME DESTINATION subsea_core_cpp)
+endif()
+
+if(BUILD_TESTING)
+  add_executable(subsea_native_verify native_verify.cpp)
+  target_link_libraries(subsea_native_verify PRIVATE subsea_kernels)
+  add_test(NAME subsea_kernel_allocations COMMAND subsea_native_verify)
+endif()
