@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subsea SITL</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e6f2f6; background: #101b24; }
+    body { max-width: 70rem; margin: 0 auto; padding: 1.25rem; }
+    header { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.7rem; font-weight: 650; }
+    h2 { margin: 1.5rem 0 .55rem; font-size: 1.15rem; }
+    a { color: #82d6ed; }
+    p { color: #bbd0da; }
+    canvas { width: 100%; height: auto; background: #13242e; border: 1px solid #32505e; border-radius: .5rem; }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: .55rem; border-bottom: 1px solid #32505e; white-space: nowrap; }
+    li { padding: .25rem 0; }
+  </style>
+</head>
+<body>
+  <header><h1>Subsea SITL</h1><a href="/">Command Center</a></header>
+  <p id="status" role="status">Connecting to simulation…</p>
+  <canvas id="plot" width="1024" height="430" aria-label="Isometric view of vehicle paths in north, east and depth coordinates">Vehicle positions are listed below.</canvas>
+  <h2>Vehicles</h2>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Vehicle</th><th scope="col">Mode</th><th scope="col">North / east / depth (m)</th><th scope="col">DVL / USBL fixes</th><th scope="col">Battery</th><th scope="col">Offloaded</th></tr></thead>
+    <tbody id="vehicles"></tbody>
+  </table></div>
+  <h2>Inspection, docking and diagnostics</h2>
+  <ol id="events" reversed></ol>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const plot = document.querySelector('#plot');
+    const context = plot.getContext('2d');
+    const statusLine = document.querySelector('#status');
+    const rows = document.querySelector('#vehicles');
+    const eventList = document.querySelector('#events');
+    const tracks = new Map();
+    const colors = ['#8fcff4', '#67dec0', '#ffc387', '#b5a3fb', '#f8a8af', '#e8e097', '#81d9d5', '#c3d5f2'];
+    const words = (value) => value.replaceAll('_', ' ');
+    let lastTime = -1;
+
+    function project([north, east, depth]) {
+      return [365 + 7 * east - 4 * north, 75 + 2.4 * north + 1.35 * east + 14 * (depth - 60)];
+    }
+    function label(text, position, color) {
+      const [x, y] = project(position);
+      context.fillStyle = color;
+      context.fillRect(x - 3, y - 3, 6, 6);
+      context.fillText(text, x + 8, y - 6);
+    }
+    function trace(points, color) {
+      context.beginPath();
+      points.forEach((point, index) => context[index ? 'lineTo' : 'moveTo'](...project(point)));
+      context.strokeStyle = color;
+      context.stroke();
+    }
+    function draw(state) {
+      context.clearRect(0, 0, plot.width, plot.height);
+      context.font = '15px system-ui';
+      if (!state.vehicles.length) return;
+      const floor = state.bottom_depth_m;
+      for (let offset = 0; offset <= 80; offset += 10) {
+        trace([[offset, 0, floor], [offset, 60, floor]], '#32505e');
+        if (offset <= 60) trace([[0, offset, floor], [80, offset, floor]], '#32505e');
+      }
+      trace([[0, 0, 57], [0, 0, floor]], '#b3c6d0');
+      label('Depth (m down)', [0, 0, 57], '#b3c6d0');
+      label('North', [80, 0, floor], '#b3c6d0');
+      label('East', [0, 60, floor], '#b3c6d0');
+      label('Dock', state.dock_position_ned_m, '#fff3b0');
+      const relay = state.topology.nodes.find((node) => node.gateway);
+      label('Seabed relay', [relay.y, relay.x, relay.z], '#abcafa');
+      for (const drone of state.vehicles) {
+        const color = drone.mode === 'lost' ? '#9ba6ac' : colors[drone.id - 1];
+        trace(tracks.get(drone.id), color);
+        const [north, east] = drone.position_ned_m;
+        trace([[north, east, floor], drone.position_ned_m], color);
+        label(`UUV ${drone.id}`, drone.position_ned_m, color);
+      }
+    }
+    function describe(event) {
+      switch (event.type) {
+        case 'inspection_alert': return words(event.kind) + ` via ${words(event.via)}`;
+        case 'vehicle_diagnostic': return words(event.cause) + ` · ${event.witness_nodes.length} hydrophone witnesses`;
+        case 'dock_release': return `dock release · ${event.offloaded_bytes.toLocaleString()} B offloaded`;
+        default: return words(event.type);
+      }
+    }
+    const socket = io();
+    socket.on('disconnect', () => { statusLine.textContent = 'Simulation feed disconnected'; });
+    socket.on('sitl', (state) => {
+      const time = state.t;
+      statusLine.textContent = `Synthetic feed · ${state.status} · ${time.toFixed(1)} s`;
+      if (time < lastTime) tracks.clear();
+      rows.replaceChildren();
+      for (const drone of state.vehicles) {
+        const points = tracks.get(drone.id) || [];
+        if (time !== lastTime || !points.length) points.push(drone.position_ned_m);
+        if (points.length > 120) points.shift();
+        tracks.set(drone.id, points);
+        const row = rows.insertRow();
+        const fields = [drone.id, words(drone.mode), drone.position_ned_m.map((n) => n.toFixed(2)).join(' / '),
+          `${drone.dvl_lock ? 'locked' : 'out'} / ${drone.usbl_fixes}`, `${drone.battery_pct.toFixed(2)}%`,
+          `${drone.offloaded_bytes.toLocaleString()} B${drone.dock_bearer ? ` (${drone.dock_bearer})` : ''}`];
+        for (const field of fields) row.insertCell().textContent = field;
+      }
+      lastTime = time;
+      draw(state);
+      const reports = [...state.events].reverse().slice(0, 30).map((event) => {
+        const item = document.createElement('li');
+        item.textContent = `${event.t.toFixed(1)} s · UUV ${event.node} · ${describe(event)}`;
+        return item;
+      });
+      eventList.replaceChildren(...reports);
+    });
+  </script>
+</body>
+</html>

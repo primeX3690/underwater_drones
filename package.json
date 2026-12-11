@@ -1,0 +1,7 @@
+{
+  "name": "underwater-drones",
+  "private": true,
+  "scripts": {
+    "start": "node sim/dashboard.cjs"
+  }
+}

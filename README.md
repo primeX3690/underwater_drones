@@ -4,6 +4,18 @@ Stealth underwater acoustic mesh: slow/stationary seabed drones, passive sonar +
 surface gateway buoy -> satellite -> naval command centre; also guards subsea pipelines and cables.
 Architecture: `docs/system_architecture.md`. Run steps: `docs/deployment_guide.md`.
 
+## Run the integrated inspection SITL
+
+From the repository root, install the Python and dashboard dependencies once, then start the project.
+
+```powershell
+python -m pip install -r requirements.txt
+npm.cmd ci --prefix sim
+npm.cmd start
+```
+
+One command starts the software simulator and serves the existing Command Center UI at `http://localhost:5000/`. Open `http://localhost:5000/sitl/` for the 3D tracks, inspection alerts, and docking details. The runner reads the CAD mass budget and reuses Python models from this repository. See [SITL setup and validation](sim/README.md) for run options.
+
 ## What the simulations say (assumed source levels - replace with measured data)
 * Sound speed at 1500 m: ~1492 m/s. Modem (170 dB, 10 kHz) reaches ~13 km -> ~7 s per 7 km hop, so an alert crosses a
   12-hop chain in 1-2 minutes, not "seconds".

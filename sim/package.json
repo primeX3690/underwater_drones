@@ -1,0 +1,7 @@
+{
+  "name": "subsea-sitl-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node dashboard.cjs" },
+  "dependencies": { "express": "^4.21.2", "socket.io": "^4.8.3" }
+}
